@@ -207,6 +207,10 @@ Line-Guided Rope Length Fix
  - author(s): imamelia
  - source: https://smwc.me/s/18948
 
+Magikoopa Wand Fix
+ - author(s): HammerBrother
+ - source: https://smwc.me/s/43561
+
 Moving Castle Block Offscreen Handling Fix v1.1
  - author(s): Blind Devil
  - source: https://smwc.me/s/18721

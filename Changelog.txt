@@ -5,6 +5,7 @@ v5.16
 - updated Flips to v198
 - fixed bug in held item pipe filter
 - updated poison mushroom patch to 1.1.2
+- added Magikoopa wand fix patch
 
 v5.15
 - update retry-system to 2.0.1
