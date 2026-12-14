@@ -23,10 +23,11 @@ endif
 !FreeRam = !capespin_direction_freeram
 
 
-; Default behaviour
-; 0 = patched turnarounds, setting flag unpatches turnarounds
-; 1 = unpatched turnarounds, setting flag patches turnarounds
+; FLAG BEHAVIOUR
+; 0 = patched (consistent) turnarounds, setting FreeRAM flag restores vanilla behaviour
+; 1 = unpatched (vanilla) turnarounds, setting FreeRAM flag makes them consistent
 !default = 0
+
 ; FreeRAM for toggle, cleared on level load
 !Toggle = !toggle_capespin_direction_freeram
 
