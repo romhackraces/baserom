@@ -1,3 +1,4 @@
 [submodule "includes/retry-system"]
 	path = includes/retry-system
 	url = https://github.com/kkevinm/retry-system.git
+	branch = master

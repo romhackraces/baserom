@@ -27,6 +27,10 @@ endif ; not(!infinite_lives)
     ; Make sure Mario's animation timer is 0.
     stz $1496|!addr
 
+    ; If set the go to the Yoshi wings level, make it spawn Yoshi.
+    lda $1B95|!addr : beq .reload
+    lda #$01 : sta $0DC1|!addr
+
 .reload:
 if !title_death_behavior != 0
     ; (Check if we need to reload a level or the title screen)
@@ -127,7 +131,7 @@ endif ; !no_score_sprites_on_death
 
     ; Undo the $0DDA change.
     ; This ensures the song won't be reloaded if it's the same after respawning.
-    lda !ram_music_backup : sta $0DDA|!addr
+    lda !ram_0dda_backup_current_frame : sta $0DDA|!addr
 
     ; Only play the death SFX once per death.
     lda !ram_is_dying : bmi .return

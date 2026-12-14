@@ -382,7 +382,7 @@ ON/OFF Double Hit fix
  - author(s): Kevin
  - source: https://smwc.me/s/30011
 
-UberASM Retry System
+UberASM Retry System v2.2.0
  - author(s): Kevin
  - source: https://github.com/kkevinm/retry-system/
 

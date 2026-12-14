@@ -9,7 +9,7 @@ setup-retry() {
   local RETRY_CONFIG_DIR=./setup/config/retry_config
 
   # update the retry git submodule
-  [[ -f .gitmodules ]] && git submodule update --init -v
+  [[ -f .gitmodules ]] && git submodule update --init --recursive --remote -v
 
   # remove older installation of retry
   msg info "Removing older version of $TOOLNAME"

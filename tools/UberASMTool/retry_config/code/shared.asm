@@ -129,12 +129,12 @@ get_translevel:
     rts
 .no_intro:
     ldy $0DD6|!addr
-    lda $1F17|!addr,y : lsr #4 : sta $00
-    lda $1F19|!addr,y : and #$F0 : tsb $00
-    lda $1F1A|!addr,y : asl : sta $01
-    lda $1F18|!addr,y : and #$01 : ora $01
+    lda.w !ow_x_pos,y : lsr #4 : sta $00
+    lda.w !ow_y_pos,y : and #$F0 : tsb $00
+    lda.w !ow_y_pos+1,y : asl : sta $01
+    lda.w !ow_x_pos+1,y : and #$01 : ora $01
     ldy $0DB3|!addr
-    ldx $1F11|!addr,y : beq +
+    ldx.w !ow_submap,y : beq +
     clc : adc #$04
 +   sta $01
     rep #$10
@@ -225,15 +225,17 @@ save_game:
     phx
     phy
 
-    ; Set up vanilla SRAM buffer.
+if !ow_flags_sram_buffer != $1EA2|!addr
+    ; Set up vanilla SRAM buffer if needed.
     phb
     rep #$30
     ldx.w #$1EA2|!addr
-    ldy.w #$1F49|!addr
+    ldy.w #!ow_flags_sram_buffer
     lda.w #$008C
     mvn $00,$00
     sep #$30
     plb
+endif
 
     ; Save to SRAM/BW-RAM.
     jsl $009BC9|!bank
@@ -431,7 +433,7 @@ is_destination_a_checkpoint:
 
     ; Get the current sublevel checkpoint setting.
     jsr shared_get_checkpoint_value
-    and.b #~!checkpoint_type_midway_bar
+    and.b #~(!checkpoint_type_midway_bar|!checkpoint_type_temporary_flag)
 
     ; If room checkpoint is disabled, return no.
     beq .no
@@ -466,16 +468,19 @@ is_destination_a_checkpoint:
 set_checkpoints_from_initial_ow_flags:
     php
     sep #$30
-    ldy #$5F
+    ldy.b #!ow_levels_count-1
 .loop:
     ; Skip if the "Midway point obtained" flag is not set
-    lda $1F49|!addr,y : and #$40 : beq ..next
+    lda.w !ow_flags_sram_buffer,y : and #$40 : beq ..next
     ; X = 2*Y (for checkpoint table)
-    tya : asl : tax
+    rep #$30
+    tya : and #$00FF : asl : tax
+    sep #$20
     ; Skip if the checkpoint is for a secondary exit (just to be sure)
     lda !ram_checkpoint+1,x : bit #$02 : bne ..next
     ; Set the midway bit in the checkpoint
     ora #$08 : sta !ram_checkpoint+1,x
+    sep #$10
 ..next:
     dey : bpl .loop
     plp
@@ -507,4 +512,55 @@ is_prompt_deployed:
     rts
 .no:
     clc
+    rts
+
+;===============================================================================
+; Returns the amount of global songs inserted with AddmusicK in A.
+; If AddmusicK is not inserted, it returns 0.
+; It may count more songs than actually present if someone omits the first local
+; song(s) from the AddmusicK list, but it's not an issue for what we're using
+; this for.
+;===============================================================================
+get_amk_global_song_count:
+    lda.l !rom_amk_byte : cmp #$5C : beq .amk
+.no_amk:
+    sep #$20
+    lda #$00
+    rts
+.amk:
+    ; Get pointer to the AMK header data
+    lda.l !rom_amk_byte+3 : sta $02
+    rep #$20
+    lda.l !rom_amk_byte+1 : sec : sbc.w #!amk_header_size : sta $00
+    ldy #$00
+
+    ; Check if the @AMK is present where we expect
+    lda [$00],y : cmp.w #!amk_header_string : bne .no_amk
+    iny #2
+    lda [$00],y : cmp.w #!amk_header_string>>16 : bne .no_amk
+
+    ; Set data bank to the music pointers table bank
+    phb
+    ldy.b #!amk_music_ptrs_offset+1
+    lda [$00],y : pha : plb : plb
+
+    ; Get pointer to the music pointers table
+    dey
+    lda [$00],y : sta $00
+
+    ; Count all the starting NULL pointers
+    ; (the first is for song 0 that does not count towards the total)
+    rep #$30
+    ldy #$0003
+    ldx #$0000
+-   lda ($00),y
+    iny
+    ora ($00),y : bne +
+    inx
+    iny #2
+    bra -
++   
+    plb
+    sep #$30
+    txa
     rts

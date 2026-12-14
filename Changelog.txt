@@ -7,6 +7,7 @@ v5.16
 - updated poison mushroom patch to 1.1.2
 - updated line guide act as patch to 1.2
 - added Magikoopa wand fix patch
+- update retry-system to 2.2.0
 
 v5.15
 - update retry-system to 2.0.1

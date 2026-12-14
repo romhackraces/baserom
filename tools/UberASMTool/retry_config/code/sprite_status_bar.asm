@@ -457,8 +457,14 @@ main:
 .not_paused:
     ; Don't draw if on not in a level.
     lda $0100|!addr : cmp #$0B : bcc +
-    cmp #$15 : bcc .run
+    cmp #$15 : bcc .in_level
 +   rts
+
+.in_level:
+    ; Don't draw if a message box is displayed, except for the first frame.
+    lda $1426|!addr : beq .run
+    lda $1B89|!addr : beq .run
+    rts
 
 .run:
     phb : phk : plb
@@ -675,6 +681,23 @@ draw_X:
     db !bonus_stars_X_x_pos,!bonus_stars_X_y_pos-1
     db !death_X_x_pos,!death_X_y_pos-1
 
+; Shared routine used by the counters to draw the tile with position index Y
+; and tile number offset in $0E
+macro draw_routine()
+    jsr get_free_slot
+    rep #$20
+    lda.w .pos,y : sta $0200|!addr,x
+    lda $00 : clc : adc $0E : sta $0202|!addr,x
+    phx
+    txa : lsr #2 : tax
+    sep #$20
+    stz $0420|!addr,x
+    plx
+    inx #4
+    iny #2
+    rts
+endmacro
+
 ; Tiles offset from the timer tile in VRAM
 !timer_icon_offset   = $00
 !timer_digit1_offset = $01
@@ -742,18 +765,7 @@ endif ; not(!draw_leading_zeroes)
     ;rts
 
 .draw:
-    jsr get_free_slot
-    rep #$20
-    lda.w .pos,y : sta $0200|!addr,x
-    lda $00 : clc : adc $0E : sta $0202|!addr,x
-    phx
-    txa : lsr #2 : tax
-    sep #$20
-    stz $0420|!addr,x
-    plx
-    inx #4
-    iny #2
-    rts
+    %draw_routine()
 
 .pos:
     db $00+!timer_icon_x_pos-1,!timer_icon_y_pos-1
@@ -797,18 +809,7 @@ endif ; not(!draw_leading_zeroes)
     ;rts
 
 .draw:
-    jsr get_free_slot
-    rep #$20
-    lda.w .pos,y : sta $0200|!addr,x
-    lda $00 : clc : adc $0E : sta $0202|!addr,x
-    phx
-    txa : lsr #2 : tax
-    sep #$20
-    stz $0420|!addr,x
-    plx
-    inx #4
-    iny #2
-    rts
+    %draw_routine()
 
 .pos:
     db $00+!coin_icon_x_pos-1,!coin_icon_y_pos-1
@@ -823,7 +824,7 @@ draw_yoshi_coins:
     lda $13BF|!addr : and #$07 : tay
     lda.w .mask,y : sta $02
     lda $13BF|!addr : lsr #3 : tay
-    lda $1F2F|!addr,y : and $02 : beq .not_all
+    lda.w !dc_flags,y : and $02 : beq .not_all
 
 if !draw_all_dc_collected
     ; If all DCs collected, calculate how many they were.
@@ -908,18 +909,7 @@ endif ; not(!draw_leading_zeroes)
     ;rts
 
 .draw:
-    jsr get_free_slot
-    rep #$20
-    lda.w .pos,y : sta $0200|!addr,x
-    lda $00 : clc : adc $0E : sta $0202|!addr,x
-    phx
-    txa : lsr #2 : tax
-    sep #$20
-    stz $0420|!addr,x
-    plx
-    inx #4
-    iny #2
-    rts
+    %draw_routine()
 
 .pos:
     db $00+!lives_icon_x_pos-1,!lives_icon_y_pos-1
@@ -966,18 +956,7 @@ endif ; not(!draw_leading_zeroes)
     ;rts
 
 .draw:
-    jsr get_free_slot
-    rep #$20
-    lda.w .pos,y : sta $0200|!addr,x
-    lda $00 : clc : adc $0E : sta $0202|!addr,x
-    phx
-    txa : lsr #2 : tax
-    sep #$20
-    stz $0420|!addr,x
-    plx
-    inx #4
-    iny #2
-    rts
+    %draw_routine()
 
 .pos:
     db $00+!bonus_stars_icon_x_pos-1,!bonus_stars_icon_y_pos-1
@@ -1069,18 +1048,7 @@ endif ; not(!draw_leading_zeroes)
 
 .draw:
     inc $04
-    jsr get_free_slot
-    rep #$20
-    lda.w .pos,y : sta $0200|!addr,x
-    lda $00 : clc : adc $0E : sta $0202|!addr,x
-    phx
-    txa : lsr #2 : tax
-    sep #$20
-    stz $0420|!addr,x
-    plx
-    inx #4
-    iny #2
-    rts
+    %draw_routine()
 
 .pos:
     db $00+!death_icon_x_pos-1,!death_icon_y_pos-1

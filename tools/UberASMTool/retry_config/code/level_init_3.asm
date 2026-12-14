@@ -16,7 +16,7 @@ endif ; !pipe_entrance_freeze < 2
 +   
     ; Play the silent checkpoint SFX if applicable.
 if !room_cp_sfx != $00
-    lda !ram_play_sfx : beq +
+    lda !ram_misc_flags : and.b #!misc_flags_no_room_cp_sfx : beq +
     lda.b #!room_cp_sfx : sta !room_cp_sfx_addr|!addr
 +
 endif ; !room_cp_sfx != $00
@@ -29,7 +29,7 @@ endif ; !room_cp_sfx != $00
     jsr shared_get_bitwise_mask
     and.l tables_sfx_echo,x : beq ++
     iny
-    lda !ram_play_sfx : ora #$80 : sta !ram_play_sfx
+    lda !ram_misc_flags : ora.b #!misc_flags_sfx_echo : sta !ram_misc_flags
 ++  sty $1DFA|!addr
 +
     ; Reset DSX sprites.
@@ -48,24 +48,29 @@ endif ; !reset_boo_rings == 2
     ; Reset timer frame counter
     lda.l !rom_timer_ticks : sta $0F30|!addr
 
+    ; If in the bonus game, backup the timer value.
+    lda $1425|!addr : bne .ow_entrace_or_bonus_game
+
     ; If not entering from the overworld, skip.
     lda $141A|!addr : bne .room_transition
 
+.ow_entrace_or_bonus_game:
     ; Backup the timer value.
     rep #$20
     lda $0F31|!addr : sta !ram_timer+0
     sep #$20
     lda $0F33|!addr : sta !ram_timer+2
+    bra .ow_entrance_or_respawning_or_transition_midway
 
 .room_transition:
     ; If we're respawning, reset some stuff.
-    lda !ram_is_respawning : bne ..respawning
+    lda !ram_is_respawning : bne .ow_entrance_or_respawning_or_transition_midway
 
     ; If this just transition just triggered a room checkpoint, reset some stuff.
     lda !ram_respawn+1
     jsr shared_is_destination_a_checkpoint : bcc .normal
 
-..respawning:
+.ow_entrance_or_respawning_or_transition_midway:
     ; Fix issues with the "level ender" sprite.
     stz $1493|!addr
     stz $13C6|!addr

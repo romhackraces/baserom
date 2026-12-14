@@ -14,9 +14,7 @@ if !save_on_checkpoint
     jsr shared_save_game
 endif ; !save_on_checkpoint
 
-    ; Always reload the samples, just to be safe.
-    lda #$FF : sta !ram_music_backup
-    bra .return
+    bra .backup_music
 
 .set:
     ; Save individual dcsave buffers.
@@ -35,18 +33,25 @@ endif ; !save_on_checkpoint
     cmp.b #!intro_level+$24 : bne .return
 
 ...no_intro:
-    ; Check if this midway sets the midway entrance for the sublevel or the main level.
     jsr shared_get_checkpoint_value
+    
+    ; Save temporary flag for later.
+    bit.b #!checkpoint_type_temporary_flag : php
+    
+    ; Check if this midway sets the midway entrance for the sublevel or the main level.
     and.b #!checkpoint_type_midway_bar : bne ...sub_midway
 
 ...main_midway:
     jsr calc_entrance
-    bra +
+    bra ...shared
+
 ...sub_midway:
     jsr calc_entrance_2
-+
-    lda $0DDA|!addr : sta !ram_music_backup
-    bra .return2
+
+...shared:
+    ; If the temporary flag is set, don't save the checkpoint.
+    plp : bne .backup_music
+    bra .save_and_return
 
 ..custom_destination:
     ; Set the checkpoint destination.
@@ -55,16 +60,26 @@ endif ; !save_on_checkpoint
     sep #$20
 
     ; If we're in the Yoshi Wings level, set the flag if applicable.
-    ldy $1B95|!addr : beq +
-    xba : bit #$0A : bne +
+    ldy $1B95|!addr : beq .save_and_return
+    xba : bit #$0A : bne .save_and_return
     ora #$80 : sta !ram_respawn+1
-+
-    ; Always reload the samples, just to be safe.
-    lda #$FF : sta !ram_music_backup
-    
-.return2:
+
+.save_and_return:
     ; Save the midway entrance as a checkpoint.
     jsr shared_hard_save
+
+.backup_music:
+    ; If the midway is a secondary entrance or not in the same sublevel
+    ; force to reload the samples to be safe.
+    ldy #$FF
+    rep #$20
+    lda !ram_respawn
+    bit #$0200 : bne +
+    and #$01FF : cmp $010B|!addr : bne +
+    ; Otherwise, backup the music to play.
+    ldy $0DDA|!addr
++   sep #$20
+    tya : sta !ram_music_to_play
 
 .return:
     ; Reset the set_checkpoint address.
@@ -86,16 +101,17 @@ calc_entrance:
 
 .no_intro:
     ; Convert $13BF value to sublevel number.
-    cmp #$25 : bcc +
-    clc : adc #$DC
-+   sta !ram_respawn
-    lda #$00 : adc #$00
-..store_entrance_high:
-    sta !ram_respawn+1
+    rep #$20
+    and #$00FF : cmp.w #$0025 : bcc ..store_entrance
+    clc : adc.w #$00DC
+..store_entrance:
+    sta !ram_respawn
 
 .check_midway:
     ; If the midway flag is not set, return.
-    lda $1EA2|!addr,x : and #$40 : bne ..midway
+    lda $1EA2|!addr,x : and.w #$0040
+    sep #$20
+    bne ..midway
     lda $13CE|!addr : beq .return
 
 ..midway:
@@ -110,5 +126,6 @@ calc_entrance:
     %lda_13BF() : tax
 
     ; Set current sublevel number as the respawn point.
-    lda $010B|!addr : sta !ram_respawn
-    lda $010C|!addr : bra .no_intro_store_entrance_high
+    rep #$20
+    lda $010B|!addr
+    bra .no_intro_store_entrance

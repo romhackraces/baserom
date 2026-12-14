@@ -13,6 +13,41 @@
 <div class="box">
 	<h1>Retry System Changelog</h1>
 
+	<h2 id="v2.2.0">v2.2.0</h2>
+	<ul>
+		<li>Fixed example code <u class="dir">resources/examples/uberasm/title_screen_items_icon.asm</u> breaking during the erase file screen (thanks to CroNo486 for reporting this).</li>
+		<li>Added example code <u class="dir">resources/examples/uberasm/game_over_reset.asm</u> to reset the save file after a game over.</li>
+		<li>Fixed typo that caused the wrong Overworld flags (levels beaten, midways, etc.) to be saved to the save file (issue introduced in v2.1.0).</li>
+		<li>Added option to set temporary checkpoints in certain sublevels (that don't persist when leaving the level). Check out <u class="dir">settings_local.asm</u> for more info.</li>
+	</ul>
+
+	<h2 id="v2.1.0">v2.1.0</h2>
+	<ul>
+		<li>Added compatibility with <a href="https://github.com/arinsuwu/objectool">Arinsu's Objectool</a> (thanks to Arinsu for the help).</li>
+		<li>Added compatibility with Lunar Magic's Overworld Level Number Expansion feature (only tested with <a href="https://github.com/xragey/smw/tree/master/FeaturePatches/MoreOverworldTiles">Ragey's implementation</a>).</li>
+		<li>Aligned Start+Select performed by Retry to vanilla, i.e. checking Select held and not pressed (thanks to LouisDoucet for reporting this).</li>
+		<li>Added <code>erase_file</code> API routine that can be called to erase a save file.</li>
+		<li>Now if you use <code>!retry_death_animation = 2</code> or <code>!retry_death_animation = 3</code> (full death animation with instant Retry), you can press A or B to skip the animation, similarly to how you can skip it for the Retry prompt (thanks to Daizo for the suggestion).</li>
+		<li>Added <code>!default_checkpoint_type</code> in <u class="dir">settings_global.asm</u> so you can change the default checkpoint behavior in the hack (it can still be changed per sublevel using the local settings).</li>
+		<li>Fixed <code>$13BF</code> having the wrong value when getting to the bonus game after beating a level without dying (thanks to elusive for the fix).</li>
+		<li>Fixed a glitched "TIME UP!" screen appearing when dying in the bonus game and exiting the level.</li>
+		<li>With <code>!use_legacy_tables = 1</code>, you can now move the <u class="dir">tables.asm</u> file from the <u class="dir">retry_config/legacy</u> folder to the <u class="dir">retry_config</u> folder for convenience.</li>
+	</ul>
+
+	<h2 id="v2.0.3">v2.0.3</h2>
+	<ul>
+		<li>Now the music will reload much faster also when retrying a level after the stage/boss clear fanfare has started playing (e.g. after a "Kaizo trap"). This applies both if the death music plays when dying and when it does not play. Of course this does not apply if the clear theme is not a global song.</li>
+	</ul>
+
+	<h2 id="v2.0.2">v2.0.2</h2>
+	<ul>
+		<li>Fixed sprite status bar counters appearing glitched when using tile numbers not multiple of 4 (thanks to AmperSam for reporting this).</li>
+		<li>Fixed Yoshi Wings sublevels not working properly anymore when getting an automatic checkpoint in them (Yoshi disappearing when retrying the level, and the wrong sublevel being loaded when entering from the Overworld) (thanks to will___ for reporting this).</li>
+		<li>Fixed sprite status bar filling all of the unused OAM slots when a message box is opened (thanks to ouroya for reporting this).</li>
+		<li>Now you can have up to 255 custom midways in the same sublevel.</li>
+		<li>Now, whenever possible, the level music will reload much faster when retrying in a level after the death music has played (like when the prompt setting makes the death song play or when the hurry up effect happened). Note that in some cases it is still going to reload slowly even if the level music did not change (like when using a custom midway with a secondary entrance as the destination checkpoint).</li>
+	</ul>
+
 	<h2 id="v2.0.1">v2.0.1</h2>
 	<ul>
 		<li>Fixed issue of the layer 2 position snapping when retrying in a level with the Lunar Magic "separate settings for layer 2" (autoscroll) enabled (thanks to CroNo486 for reporting this).</li>

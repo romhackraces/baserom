@@ -8,6 +8,18 @@
 ; Note: you can override this per sublevel (see "settings_local.asm").
     !default_prompt_type = 4
 
+; 0 = vanilla checkpoint behavior (midway in a sublevel will lead to the main level's midway entrance).
+; 1 = the midway in a sublevel will lead to the sublevel's midway entrance.
+; 2 = any main/midway/secondary entrance to a sublevel will trigger a checkpoint.
+; 3 = both effects of 1 and 2.
+; 4 = any main/midway entrance to a sublevel will trigger a checkpoint.
+; 5 = both effects of 1 and 4.
+; 6 = any secondary entrance to a sublevel will trigger a checkpoint.
+; 7 = both effects of 1 and 6.
+; Note: you can override this per sublevel (see "settings_local.asm").
+; Note: this option does nothing if !use_legacy_tables = 1.
+    !default_checkpoint_type = 0
+
 ;=========================== QoL and Anti-Break ================================
 
 ; How many lives to start a new save file with.
@@ -163,7 +175,7 @@
 ; Note: this can be used alongside ObjecTool, but you'll need to modify that patch a bit (see the "docs/objectool_info.html" file).
     !use_custom_midway_bar = 1
 
-; If !use_custom_midway_bar = 1, it determines how many custom midways you can have in the same sublevel.
+; If !use_custom_midway_bar = 1, it determines how many custom midways you can have in the same sublevel (max 255).
 ; The more you set, the more free ram is needed (4 bytes for each).
     !max_custom_midway_num = 8
 
@@ -314,13 +326,13 @@
 ; These settings can be overridden per-level by using the %ssb_config commands in "settings_local.asm".
 ; If !default_xxx_tile or !default_xxx_palette is $00, the item will be hidden by default.
     ; Item box (this uses 4 8x8, arranged as a 16x16 box)
-    !default_item_box_tile         = $00
+    !default_item_box_tile         = $80
     !default_item_box_palette      = $0B
     ; Timer (this uses 4 8x8, arranged as a 16x16 box)
-    !default_timer_tile            = $00
+    !default_timer_tile            = $88
     !default_timer_palette         = $08
     ; Coins (this uses 4 8x8, arranged as a 16x16 box)
-    !default_coin_counter_tile     = $00
+    !default_coin_counter_tile     = $C2
     !default_coin_counter_palette  = $08
     ; Lives (this uses 3 8x8, arranged as a 16x16 box with the top right corner not used)
     !default_lives_counter_tile    = $00
@@ -451,5 +463,6 @@
 
 ; If 1, the level-specific Retry settings will be loaded from the "legacy/tables.asm"
 ; file instead of the "settings_local.asm" file. Use this if you prefer the old table-based
-; approach rather than the new macro-based approach.
+; approach rather than the new macro-based approach. You can also move the "tables.asm"
+; file to the "retry_config" folder for convenience.
     !use_legacy_tables = 0

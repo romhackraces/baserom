@@ -14,7 +14,7 @@ endif ; !retry_death_animation&2
 
 main:
     ; Enable SFX echo if applicable.
-    lda !ram_play_sfx : bpl +
+    lda !ram_misc_flags : bpl + ; and.b #!misc_flags_sfx_echo ($80)
     lda $1DFA|!addr : bne +
     ; Don't play every frame or AMK will ignore it
     ; when changing music in the middle of a level
@@ -31,6 +31,9 @@ main:
     ; If a message is running, skip.
     lda $1426|!addr : bne .return
 
+    ; Backup the current frame $0DDA for use in death_routine.
+    lda $0DDA|!addr : sta !ram_0dda_backup_current_frame
+
     ; If Mario is dying, handle it.
     lda $71 : cmp #$09 : beq .dying
 
@@ -38,9 +41,14 @@ main:
     ; Otherwise, reset the dying flag...
     lda #$00 : sta !ram_is_dying
     
-    ; ...and backup $0DDA for later.
-    lda $0DDA|!addr : sta !ram_music_backup
-
+    ; ...and backup $0DDA for later, unless a global song is playing and it
+    ; reset $0DDA to #$FF (like goal tape).
+    lda $0DDA|!addr : cmp #$FF : bne +
+    jsr shared_get_amk_global_song_count
+    cmp $1DFB|!addr : bcs ++
+    lda $0DDA|!addr
++   sta !ram_music_backup
+++
     ; If Mario is not dead but the prompt is displayed for some reason
     ; (for example, revive glitch with Yoshi)...
     lda !ram_prompt_phase : beq .return
@@ -186,8 +194,9 @@ if not(!retry_death_animation&1)
     lda $81 : dec : bpl +
 endif ; not(!retry_death_animation&1)
 
-    ; Check if it's time to show the prompt.
+    ; If pressing A/B, skip to the prompt right away.
     lda $16 : ora $18 : bmi +
+    ; Check if it's time to show the prompt.
     lda $1496|!addr : cmp.b #!show_prompt_time : bcs ..return
 +
 endif ; not(!fast_prompt)
@@ -214,6 +223,8 @@ if not(!retry_death_animation&2)
     lda $81 : dec : bpl ..respawn
 endif ; not(!retry_death_animation&2)
     
+    ; If pressing A/B, respawn right away.
+    lda $16 : ora $18 : bmi ..respawn
     ; Respawn after 4 frames so it shows the death pose.
     lda $1496|!addr : cmp.b #!death_time : bcs ..return
 
@@ -245,7 +256,6 @@ endif ; not(!retry_death_animation&2)
     bit #$0A : bne ...remove_yoshi
     and #$7F : sta $19D8|!addr,x
     lda #$02 : sta $1B95|!addr
-    dec : sta $0DC1|!addr
     bra +
 
     ; Remove Yoshi, but only if not set to go to the Yoshi Wings level.
@@ -512,39 +522,45 @@ endif ; !reset_boo_rings
 ; Routine to reset music to make it play properly after respawning.
 ;=====================================
 reset_music:
+    ; Check if AddmusicK is inserted in the rom
     lda.l !rom_amk_byte : cmp #$5C : beq .amk
 
 .no_amk:
+    ; No AddmusicK: don't need to consider sample overhead
     lda $0DDA|!addr : bpl .return
     stz $0DDA|!addr
     rts
 
 .amk:
+    ; If music has been changed by the level ender, force music reset
+    ; (it does not update $0DDA properly)
     lda $13C6|!addr : bne .force_reset
+
+    ; If death, kaizo trap, ecc. happened, do more checks.
     lda $0DDA|!addr : cmp #$FF : beq .spec
-    lda !ram_music_to_play : cmp $0DDA|!addr : bne .return
-    bra .bypass
+
+    ; Normal case: $0DDA preserved
+    lda !ram_music_to_play : cmp $0DDA|!addr : beq .bypass
+    rts
 
 .spec:
+    ; Forse reset if the death song has been removed or it's not playing currently.
     lda.l !rom_death_song : beq .force_reset
     cmp $1DFB|!addr : beq .no_reset
 
 .force_reset:
     lda #$00 : sta !amk_freeram : sta $1DFB|!addr
-    bra .return
 
 .no_reset:
+    ; If the music changed during the level, we need to reload the samples.
     lda !ram_music_to_play : cmp !ram_music_backup : bne .return
 
 .bypass:
-    lda !ram_music_to_play : cmp #$FF : beq .return
-    jsr shared_get_prompt_type
-    cmp.b #!retry_type_prompt_death_song : beq ..reload_samples
-    cmp.b #!retry_type_instant_death_song : bne .return
+    cmp #$FF : beq .return
 
-..reload_samples:
-    ; Make AMK reload the samples.
-    lda #$01 : sta !amk_freeram+1
+..dont_reload_samples:
+    ; Set the flag to not reload the samples (it will be used in level_init_1).
+    lda !ram_misc_flags : ora.b #!misc_flags_no_sample_reload : sta !ram_misc_flags
 
 .return:
     rts
