@@ -66,9 +66,9 @@ Placeable Kicked Shell v1.1
  - author(s): Kevin
  - source: https://smwc.me/s/28994
 
-Poison Mushroom v1.0
- - author(s): JackTheSpades, mikeyk
- - source: https://smwc.me/s/20440
+Poison Mushroom v1.1.2
+ - author(s): JackTheSpades, mikeyk, AmperSam
+ - source: https://smwc.me/s/42310
 
 Rexes With Extra Bit Set Are Squished
  - author(s): Supermario1313
