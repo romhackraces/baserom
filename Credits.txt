@@ -199,9 +199,9 @@ Layer 2+3 Wallrun Triangle Fix
  - author(s): dtothefourth
  - source: https://smwc.me/s/21413
 
-Line Guide Acts-Like Fix
+Line Guide Acts-Like Fix v1.2
  - author(s): imamelia, worldpeace
- - source: https://smwc.me/s/23847
+ - source: https://smwc.me/s/42293
 
 Line-Guided Rope Length Fix
  - author(s): imamelia
