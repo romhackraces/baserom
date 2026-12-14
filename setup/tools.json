@@ -11,8 +11,8 @@
     {
       "name": "Flips",
       "dir": "Flips",
-      "url": "https://dl.smwcentral.net/11474/",
-      "junk": ["license.txt", "flips-linux", "boring.zip", "src.zip"],
+      "url": "https://dl.smwcentral.net/42149/",
+      "junk": ["COPYING", "COPYING.gpl3"],
       "docs": [""],
       "list": ""
     },
@@ -27,7 +27,7 @@
     {
       "name": "Lunar Magic",
       "dir": "LunarMagic",
-      "url": "https://dl.smwcentral.net/41329/",
+      "url": "https://dl.smwcentral.net/43245/",
       "junk": ["x64"],
       "docs": ["readme.txt"],
       "list": ""
@@ -35,7 +35,7 @@
     {
       "name": "PIXI",
       "dir": "PIXI",
-      "url": "https://dl.smwcentral.net/37432/",
+      "url": "https://dl.smwcentral.net/41283/",
       "junk": ["removedResources.txt", "changelog.txt", "README.html", "CONTRIBUTING.html", "CHANGELOG.html", "LICENSE"],
       "docs": ["README.html"],
       "list": "list_pixi.txt"
@@ -51,7 +51,7 @@
     {
       "name": "Callisto",
       "dir": "Callisto",
-      "url": "https://github.com/Underrout/callisto/releases/download/v0.6.2/callisto-v0.6.2.zip",
+      "url": "https://github.com/Underrout/callisto/releases/download/v0.6.3/callisto-v0.6.3.zip",
       "junk": ["ASAR_LICENSE", "LICENSE", "config", "asar", "initial_patches"],
       "docs": ["documentation"],
       "list": ""
