@@ -22,7 +22,7 @@ SpriteH:
 	BEQ .Remove		;/
 
 	LDA !14C8,x		;\ Check for carryable state
-	CMP #$09 		;/
+	CMP #$0B 		;/
 	BCC Return
 
 .Remove

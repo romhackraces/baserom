@@ -1,8 +1,9 @@
 v5.16
-- Update Lunar Magic to 3.71
-- Update Callisto to 0.6.3
-- Update PIXI to 1.43
-- Update Flips to v198
+- updated Lunar Magic to 3.71
+- updated Callisto to 0.6.3
+- updated PIXI to 1.43
+- updated Flips to v198
+- fixed bug in held item pipe filter
 
 v5.15
 - update retry-system to 2.0.1
